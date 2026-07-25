@@ -1,0 +1,67 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  CLOSED
+  LOST
+}
+
+enum LeadPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+model Lead {
+  id             String       @id @default(cuid())
+  name           String
+  email          String
+  phone          String?
+  company        String?
+  budget         String
+  projectType    String
+  message        String       @db.Text
+  status         LeadStatus   @default(NEW)
+  leadScore      Int          @default(0)
+  priority       LeadPriority @default(LOW)
+  category       String?
+  summary        String?      @db.Text
+  suggestedEmail String?      @db.Text
+  recommendation String?      @db.Text
+  notes          String?      @db.Text
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([status])
+  @@index([priority])
+  @@index([email])
+  @@index([createdAt])
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
